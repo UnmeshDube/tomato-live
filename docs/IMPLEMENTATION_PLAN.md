@@ -56,7 +56,7 @@ Each row describes one independently reviewable increment. Check a box only with
 | [x] | 09 · M3 rider positions | Check stale samples, 60-second boundary, nearest-first ties, radius and real query plans with representative data. |
 | [x] | 10 · M4 READY and transactional dispatch | Force rollback after sending. Show no job or transition, then prove committed delivery and safe duplicate work. |
 | [x] | 11 · M4 offers and worker entry point | Verify deadline creation, per-rider limit, nearest eligible rider, one pending offer, no-candidate evidence and worker heartbeat. |
-| [ ] | 12 · M4 atomic acceptance | Two clients accept one offer, two orders compete for one slot, and a lock wait crosses expiry. Check assignment history and counters after every run. |
+| [x] | 12 · M4 atomic acceptance | Two clients accept one offer, two orders compete for one slot, and a lock wait crosses expiry. Check assignment history and counters after every run. |
 | [ ] | 13 · M4 rejection, expiry and recovery | Restart with overdue work. Race accept with expiry. Deliver stale work after a new offer. Verify bounded retries, parking and redrive. |
 | [ ] | 14 · M2/M4 release and delivery | Cancel pending and assigned orders, race pickup with cancellation and duplicate delivery. Verify exactly one release and refund when applicable. Enable the complete lifecycle. |
 | [ ] | 15 · M5 authorized event stream | Snapshot race, missed notification, listener restart, bounded slow consumer, token expiry, terminal closure and disconnect cleanup. |
@@ -112,3 +112,5 @@ The second workload has 200 concurrent slots for 300 submissions. Measure slot r
 **10 · Codex.** Verified READY rollback and one committed pgmq job from a separate connection. The dispatch feature remains disabled by default pending full capacity release.
 
 **11 · Codex.** Verified two concurrent worker operations, exact offer lifetimes, the outstanding limit, ownership and delayed recovery when no rider qualified.
+
+**12 · Codex.** Verified concurrent duplicate accepts, contention for one slot, offline denial and an observed PostgreSQL lock wait across expiry.

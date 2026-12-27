@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from app.core.http import Problem, install_errors
 from app.core.settings import Settings
 from app.infrastructure.db import engine, one
-from app.modules import auth, dispatch, evaluation, lifecycle, locations, orders, payments
+from app.modules import auth, claims, dispatch, evaluation, lifecycle, locations, orders, payments
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -26,6 +26,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.db = db
     install_errors(app)
     app.include_router(auth.router)
+    app.include_router(claims.router)
     app.include_router(dispatch.router)
     app.include_router(locations.router)
     app.include_router(lifecycle.router)
