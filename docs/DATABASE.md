@@ -17,3 +17,7 @@ Downgrading 003 permanently removes orders, saved responses, payment state, line
 ## Rider position
 
 One guarded upsert accepts increasing supplied markers and uses database receipt time for freshness. The spatial query filters the indexed geography in metres before ranking by distance and rider UUID. A notification carries only the rider ID. The query-plan test runs against generated data. Tiny fixtures can favor sequential scans. Capture plans and write measurements separately at simulator scale.
+
+## Reproducible extension bytes
+
+Two CI builds received different digests when BuildKit fetched the upstream SQL via remote ADD. Both correctly failed closed. The builder now requests the identity encoding and verifies the actual SQL and control bytes in a disposable Python stage. The approved SHA-256 digests are unchanged. No network installer runs in the database container.
