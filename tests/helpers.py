@@ -30,3 +30,22 @@ async def actors(
 
 def auth(user: dict[str, Any]) -> dict[str, str]:
     return {"Authorization": "Bearer " + user["token"]}
+
+
+def cart(people: Actors) -> dict[str, Any]:
+    return {
+        "restaurant_id": people["restaurants"][0]["id"],
+        "delivery_location": NEAR,
+        "items": [{"sku": "TEST-1", "quantity": 1}],
+    }
+
+
+async def create_order(client: AsyncClient, people: Actors, key: str = "first") -> str:
+    res = await client.post(
+        "/api/orders",
+        headers=auth(people["customers"][0]) | {"Idempotency-Key": key},
+        json=cart(people),
+    )
+    assert res.status_code == 201, res.text
+    assert res.json()["status"] == "PLACED" and res.json()["total"] == 499
+    return str(res.json()["id"])

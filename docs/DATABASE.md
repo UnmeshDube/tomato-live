@@ -7,3 +7,9 @@ The probe uses a randomly named table and queue in a disposable local tomato_tes
 Stop local Compose with `docker compose stop db`. Keep the volume to retain data. Dropping a database, extension or volume may erase queues and history. No extension is removed by application downgrades.
 
 On the development Windows machine Docker was unavailable. The same database checks run against an isolated PostgreSQL 17.10 binary distribution with PostGIS 3.7.0 and pgmq 1.13.2 on loopback. Compose image execution still requires CI or a Docker host.
+
+## Order creation
+
+Revision 003 depends on the actor and menu tables. A deferred reference lets the winning customer/key insert point at a future order in the same transaction. A losing insert waits, then reads the committed digest and original 201 response in a new READ COMMITTED statement. The winning request alone reads menu prices. Unavailable items roll the key back. SQL parameters carry private values. Application history rejects updates and deletes at the database boundary.
+
+Downgrading 003 permanently removes orders, saved responses, payment state, lines and events. Do this only on disposable data or after preserving a verified backup.
