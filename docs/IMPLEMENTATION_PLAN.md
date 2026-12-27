@@ -51,7 +51,7 @@ Each row describes one independently reviewable increment. Check a box only with
 | [x] | 04 · M1 API entry point, authentication and errors | Test valid and expired JWTs, wrong claims, roles, cross-owner access, validation and log redaction. |
 | [x] | 05 · M1 evaluation and restaurant menu | Default route disabled, exact counts, usable tokens, nearby fresh riders, no admin, discoverable first SKU. |
 | [x] | 06 · M2 idempotent creation and reads | Race identical and conflicting requests. Verify one order, trusted price, rollback, original response after status change and isolation across customers. |
-| [ ] | 07 · M6 signed mock events and local signer | Cover exact bytes, malformed headers, both clock bounds, incorrect amount, concurrent same/different event IDs and late failure. |
+| [x] | 07 · M6 signed mock events and local signer | Cover exact bytes, malformed headers, both clock bounds, incorrect amount, concurrent same/different event IDs and late failure. |
 | [ ] | 08 · M2 paid transitions and cancellation | Exercise every role/state pair, illegal skips, terminal states, append-only history and both payment/cancellation interleavings. |
 | [ ] | 09 · M3 rider positions | Check stale samples, 60-second boundary, nearest-first ties, radius and real query plans with representative data. |
 | [ ] | 10 · M4 READY and transactional dispatch | Force rollback after sending. Show no job or transition, then prove committed delivery and safe duplicate work. |
@@ -102,3 +102,5 @@ The second workload has 200 concurrent slots for 300 submissions. Measure slot r
 **05 · Codex.** Generated 100 riders, 10 restaurants and 200 customers on the real database. Verified disabled route, all three token types and customer-only menu access.
 
 **06 · Codex.** Verified eight simultaneous identical requests returned the same order, conflicting carts returned 201 and 409, failed carts released their keys and ownership checks blocked unauthorized reads.
+
+**07 · Codex.** Verified exact signature bytes, timestamps on both sides, one effect across concurrent event IDs and no regression on a late failure. Added a local signer.

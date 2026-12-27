@@ -1,6 +1,9 @@
 from typing import Any
 
-from httpx import AsyncClient
+from fastapi import FastAPI
+from httpx import AsyncClient, Response
+
+from scripts.sign_payment import signed
 
 type Actors = dict[str, list[dict[str, Any]]]
 NEAR = {"lat": 16.8524, "lng": 74.5815}
@@ -49,3 +52,17 @@ async def create_order(client: AsyncClient, people: Actors, key: str = "first") 
     assert res.status_code == 201, res.text
     assert res.json()["status"] == "PLACED" and res.json()["total"] == 499
     return str(res.json()["id"])
+
+
+async def pay(
+    client: AsyncClient,
+    app: FastAPI,
+    oid: str,
+    amount: int = 499,
+    event_id: str | None = None,
+    kind: str = "payment.succeeded",
+) -> Response:
+    raw, h = signed(
+        app.state.settings.payment_webhook_secret.get_secret_value(), oid, amount, event_id, kind
+    )
+    return await client.post("/api/payments/webhook", content=raw, headers=h)

@@ -10,3 +10,5 @@ class Settings(BaseSettings):
     jwt_secret_key: SecretStr = Field(min_length=32)
     token_seconds: int = Field(default=3600, ge=60, le=86400)
     enable_eval_endpoints: bool = False
+
+    payment_webhook_secret: SecretStr = SecretStr("")

@@ -5,3 +5,9 @@ Provision password accounts only through trusted administration. The login path 
 Use long independent random secrets. Keep the evaluator signing secret only in private settings. Use no live personal data. The API replaces framework validation details with a request ID, never returning input values. Keep SQL parameter logging disabled and avoid query-string credentials. Run with access logging disabled on public services.
 
 Apply `uv run alembic upgrade head` before running the API. The first downgrade removes the identity table and application schema after later revisions have been removed. Preserve needed records first.
+
+## Signed mock events
+
+Run `uv run python -m scripts.sign_payment ORDER_UUID 499` for one synthetic TEST-1 purchase. Immediately send the printed JSON bytes without a trailing newline and the printed X-Signature to the webhook. Never log or commit generated signatures. See the [rejection table](API.md#mock-payment). A new event ID for an already-settled order records an ignored outcome. Reusing a recorded event ID returns 409.
+
+Revision 004 adds the provider event ledger and one refund record per order. Removing this revision erases replay protection and refund evidence. Stop ingress before any rollback.
