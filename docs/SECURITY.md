@@ -11,3 +11,7 @@ Apply `uv run alembic upgrade head` before running the API. The first downgrade 
 Run `uv run python -m scripts.sign_payment ORDER_UUID 499` for one synthetic TEST-1 purchase. Immediately send the printed JSON bytes without a trailing newline and the printed X-Signature to the webhook. Never log or commit generated signatures. See the [rejection table](API.md#mock-payment). A new event ID for an already-settled order records an ignored outcome. Reusing a recorded event ID returns 409.
 
 Revision 004 adds the provider event ledger and one refund record per order. Removing this revision erases replay protection and refund evidence. Stop ingress before any rollback.
+
+## Restaurant actions
+
+The order row is locked before deciding whether to accept or cancel. Payment settlement takes that lock first as well. A paid cancellation creates a single mock ledger entry regardless of which operation commits first. An identical order creation retry still reproduces its original PLACED response. Use the order read endpoint for current status.

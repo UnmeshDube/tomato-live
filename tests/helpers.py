@@ -66,3 +66,9 @@ async def pay(
         app.state.settings.payment_webhook_secret.get_secret_value(), oid, amount, event_id, kind
     )
     return await client.post("/api/payments/webhook", content=raw, headers=h)
+
+
+async def status(client: AsyncClient, oid: str, actor: dict[str, Any], target: str) -> Response:
+    return await client.post(
+        f"/api/orders/{oid}/status", headers=auth(actor), json={"status": target}
+    )
