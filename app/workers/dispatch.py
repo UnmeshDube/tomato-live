@@ -12,6 +12,7 @@ from app.core.settings import Settings
 from app.infrastructure.db import engine, one, run
 from app.modules.dispatch import match_order
 from app.modules.queue import QUEUE
+from app.modules.recovery import failure, sweep
 
 
 async def lease(db: AsyncEngine, visibility: int = 15) -> RowMapping | None:
@@ -24,8 +25,24 @@ async def consume(db: AsyncEngine, s: Settings) -> bool:
     if not job:
         return False
     message = job["message"]
-    async with db.begin() as c:
-        await match_order(c, s, UUID(message["order_id"]), message["generation"])
+    try:
+        oid = UUID(message["order_id"])
+        generation = int(message["generation"])
+    except (ValueError, KeyError, TypeError, AttributeError):
+        async with db.begin() as c:
+            await run(c, "SELECT pgmq.archive($1,$2::bigint)", QUEUE, job["msg_id"])
+        logging.error("Archived malformed dispatch message %s", job["msg_id"])
+        return True
+    try:
+        async with db.begin() as c:
+            if job["read_ct"] > 5:
+                await failure(c, oid, generation, job["read_ct"])
+            else:
+                await match_order(c, s, oid, generation)
+    except Exception as exc:
+        logging.error("Dispatch job failed: %s", type(exc).__name__)
+        async with db.begin() as c:
+            await failure(c, oid, generation, job["read_ct"])
     # A crash here leaves a redelivery, fenced by the phase and generation.
     async with db.begin() as c:
         await run(c, "SELECT pgmq.delete($1,$2::bigint)", QUEUE, job["msg_id"])
@@ -39,6 +56,7 @@ async def main() -> None:
     db = engine(s.database_url.get_secret_value(), 2)
     worker = uuid4()
     last = 0.0
+    scanned = 0.0
     delay = 0.1
     try:
         while True:
@@ -52,6 +70,9 @@ async def main() -> None:
                             worker,
                         )
                     last = time.monotonic()
+                if time.monotonic() - scanned >= 1:
+                    await sweep(db, s)
+                    scanned = time.monotonic()
                 if await consume(db, s):
                     delay = 0.1
                     continue

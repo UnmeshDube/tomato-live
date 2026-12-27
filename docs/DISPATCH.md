@@ -11,3 +11,9 @@ Start the independent worker with `uv run python -m app.workers.dispatch`. It co
 ## Accepting an offer
 
 Resolve immutable IDs and lock order, dispatch state, rider, latest location and offer in sequence. A successful retry returns the existing assignment even if the delivery later ends. New claims guard the rider increment with one database wall-clock reading after the waits. A partial unique index prevents two active assignments for one order. Revision 007 retains each start version to reconstruct peak occupancy. Downgrade loses assignment history and must never run with occupied slots.
+
+## Recovery
+
+The worker checks overdue or newly ineligible offers on startup and during polling. It takes locks in the same order as acceptance and rechecks the exact offer before resolving it. A declined or expired offer queues another candidate in the same round. Distinguish an exhausted round from no current supply.
+
+Run `uv run python -m scripts.dispatch_ops` with trusted operator access to inspect the backlog, heartbeat and parked IDs. After correcting the underlying issue run `uv run python -m scripts.dispatch_ops --redrive ORDER_UUID`. An active or terminal order cannot be redriven. Failures back off and park at five attempts. Invalid messages go to the pgmq archive. Database outages leave the lease to expire.
