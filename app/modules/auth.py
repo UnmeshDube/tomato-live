@@ -14,6 +14,7 @@ from pydantic import Field, SecretStr
 from app.core.http import Body, Problem
 from app.core.settings import Settings
 from app.infrastructure.db import Database, one
+from app.modules.limits import enforce
 
 router = APIRouter(prefix="/api/auth", tags=["identity"])
 hasher = PasswordHasher()
@@ -104,6 +105,8 @@ async def authenticate(
         user = await one(c, "SELECT role FROM users WHERE id=$1 AND enabled", user_id)
     if not user or user["role"] != claims["role"]:
         raise unauthorized()
+    if s.enable_rate_limits:
+        await enforce(db, user_id, request.url.path, s.rate_limit_per_minute)
     return Actor(user_id, user["role"], int(claims["exp"]))
 
 

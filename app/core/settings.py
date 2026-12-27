@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     dispatch_enabled: bool = True
     enable_batching: bool = False
     enable_surge: bool = False
+    enable_rate_limits: bool = False
+    rate_limit_per_minute: int = Field(120, ge=1, le=1000000)
     radius_meters: int = Field(3000, gt=0)
     location_freshness_seconds: int = Field(60, gt=0)
     offer_timeout_seconds: int = Field(30, gt=0)

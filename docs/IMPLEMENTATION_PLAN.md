@@ -68,7 +68,7 @@ Each row describes one independently reviewable increment. Check a box only with
 | [ ] | 21 · Railway packaging and release checks | Verify one migration run, health, readiness, restart, proxy SSE, TLS, docs and a fresh-session journey. Publish only with authorization. |
 | [x] | 22 · Optional delivery batches | Two same-restaurant orders with at most 20% detour, authorized on 27 December. |
 | [x] | 23 · Optional surge ranking | Demonstrate a changed ranking from measured demand and supply with nearest-first as default. |
-| [ ] | 24 · Optional shared limits | PostgreSQL per-user counts across API instances, 429 and Retry-After. |
+| [x] | 24 · Optional shared limits | PostgreSQL per-user counts across API instances, 429 and Retry-After. |
 
 ### First executable proof after approval
 
@@ -138,3 +138,5 @@ The second workload has 200 concurrent slots for 300 submissions. Measure slot r
 **22 · Codex.** Implemented opt-in two-order routes and tested compatible versus opposite-direction stops, ownership boundaries, route order and release.
 
 **23 · Codex.** Compared nearest-first with measured supply and demand at equal load and excess demand. Verified the less busy candidate outranks a closer rider only during enabled surge.
+
+**24 · Codex.** Verified shared limits using two independent FastAPI instances. Confirmed 429 response headers, user isolation and separate location and offer budgets.
