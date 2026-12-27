@@ -2,7 +2,7 @@
 
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from app.core.http import Body, Problem
@@ -10,6 +10,7 @@ from app.infrastructure.db import Database, one
 from app.modules.auth import Actor, Principal
 from app.modules.orders import Order, event, missing, summary
 from app.modules.payments import refund
+from app.modules.queue import close, schedule
 
 router = APIRouter(prefix="/api/orders", tags=["orders"])
 
@@ -38,6 +39,10 @@ async def change(c: AsyncConnection, oid: UUID, actor: Actor, target: str) -> Or
         ):
             raise denied()
         await refund(c, oid)
+        await close(c, oid)
+    elif target == "READY" and current == "ACCEPTED":
+        actor.require("restaurant")
+        await schedule(c, oid)
     elif target == "ACCEPTED" and current == "PLACED":
         actor.require("restaurant")
         paid = await one(c, "SELECT 1 FROM payments WHERE order_id=$1 AND state='SUCCEEDED'", oid)
@@ -52,6 +57,10 @@ async def change(c: AsyncConnection, oid: UUID, actor: Actor, target: str) -> Or
 
 
 @router.post("/{id}/status")
-async def update_status(id: UUID, body: Change, actor: Principal, db: Database) -> Order:
+async def update_status(
+    id: UUID, body: Change, actor: Principal, db: Database, request: Request
+) -> Order:
+    if body.status == "READY" and not request.app.state.settings.dispatch_enabled:
+        raise denied()
     async with db.begin() as c:
         return await change(c, id, actor, body.status)

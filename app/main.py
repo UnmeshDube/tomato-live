@@ -43,7 +43,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         async with db.connect() as c:
             result = await one(
                 c,
-                """SELECT to_regclass('tomato.users') IS NOT NULL AND
+                """SELECT to_regclass('pgmq.q_tomato_dispatch') IS NOT NULL AND to_regclass('tomato.dispatch_state') IS NOT NULL AND
             count(*)=2 AS ok FROM pg_extension WHERE extname IN ('postgis','pgmq')""",
             )
         if not result or not result["ok"]:

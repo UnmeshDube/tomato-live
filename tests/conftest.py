@@ -68,6 +68,7 @@ async def app(migrated: str) -> AsyncIterator[FastAPI]:
             "jwt_secret_key": uuid4().hex,
             "payment_webhook_secret": uuid4().hex,
             "enable_eval_endpoints": True,
+            "dispatch_enabled": True,
         }
     )
     api = create_app(settings)
