@@ -114,7 +114,16 @@ async def events(
         hub.subscribers.discard(watch)
 
 
-@router.get("/{id}/track", response_class=StreamingResponse)
+@router.get(
+    "/{id}/track",
+    response_class=StreamingResponse,
+    responses={
+        200: {
+            "description": "Authorized order stream",
+            "content": {"text/event-stream": {"schema": {"type": "string"}}},
+        }
+    },
+)
 async def track(id: UUID, actor: Principal, db: Database, request: Request) -> StreamingResponse:
     actor.require("customer")
     stream = events(db, request.app.state.settings, request.app.state.signals, id, actor)

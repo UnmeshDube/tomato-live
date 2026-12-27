@@ -19,6 +19,12 @@ router = APIRouter(prefix="/api/orders", tags=["orders"])
 type Order = dict[str, Any]
 
 
+class OrderResponse(Body):
+    id: UUID
+    status: str
+    total: int
+
+
 class Item(Body):
     sku: str = Field(min_length=1, max_length=64)
     quantity: int = Field(gt=0, le=1000, strict=True)
@@ -146,12 +152,12 @@ async def place(c: AsyncConnection, user: UUID, key: str, cart: Cart) -> Order:
     return result
 
 
-@router.post("", status_code=201)
+@router.post("", status_code=201, response_model=OrderResponse)
 async def create(
     cart: Cart,
     actor: Principal,
     db: Database,
-    key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
+    key: Annotated[str, Header(alias="Idempotency-Key")],
 ) -> Order:
     actor.require("customer")
     if not key or not key.strip() or len(key) > 128:
@@ -162,7 +168,7 @@ async def create(
         return await place(c, actor.id, key.strip(), cart)
 
 
-@router.get("/{id}")
+@router.get("/{id}", response_model=OrderResponse)
 async def get_order(id: UUID, actor: Principal, db: Database) -> Order:
     async with db.connect() as c:
         return summary(await owned(c, id, actor))

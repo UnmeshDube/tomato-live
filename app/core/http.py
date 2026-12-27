@@ -47,6 +47,15 @@ def install_errors(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     async def invalid(request: Request, exc: RequestValidationError) -> JSONResponse:
+        for failure in exc.errors():
+            if (
+                failure["type"] == "missing"
+                and str(failure["loc"][-1]).lower() == "idempotency-key"
+            ):
+                return await http_error(
+                    request,
+                    Problem(400, "IDEMPOTENCY_KEY_REQUIRED", "Supply an Idempotency-Key header."),
+                )
         return await http_error(
             request, Problem(422, "INVALID_REQUEST", "Check the request fields.")
         )

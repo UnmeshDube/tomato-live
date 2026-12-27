@@ -147,3 +147,7 @@ Proposed modes are `groq` for a valid model-selected tool and `fallback` for det
 The API registers a per-client, single-bit dirty flag before the first database read. A second read covers a newly assigned rider. Each process listens on one dedicated session. Signals never include coordinates. On missed versions or reconnect, the stream sends a current snapshot. The 15-second heartbeat checks for lost notifications and offline riders. A 10-second write deadline limits slow clients. Each subscriber currently performs its own short read on wake-up. Pool size stays bounded, but busy orders with many viewers may benefit from shared reads later.
 
 ETA uses the remaining great-circle legs at 20 km/h plus two minutes before pickup. The pickup transition stores the then-current estimate as a fixed delay benchmark. A missing or stale position and multiple active deliveries without a route sequence produce a null estimate.
+
+### OpenAPI verification
+
+The generated schema marks both required headers, displays the payment body and declares the tracking response as text/event-stream. Payment verification still reads raw bytes before JSON validation. Order creation, reads and transitions use the same explicit id, status and integer total response model.

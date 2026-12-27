@@ -94,7 +94,25 @@ async def settle(c: AsyncConnection, p: PaymentEvent) -> str:
     return outcome
 
 
-@router.post("/webhook")
+def webhook_schema() -> dict[str, object]:
+    """Describe the signed payload without triggering JSON parsing before verification."""
+    schema = PaymentEvent.model_json_schema()
+    schema["properties"]["data"] = schema.pop("$defs")["PaymentData"]
+    return {
+        "parameters": [
+            {
+                "name": "X-Signature",
+                "in": "header",
+                "required": True,
+                "schema": {"type": "string"},
+                "description": "t=<unix seconds>,v1=<hex digest> over timestamp, dot and exact body bytes",
+            }
+        ],
+        "requestBody": {"required": True, "content": {"application/json": {"schema": schema}}},
+    }
+
+
+@router.post("/webhook", openapi_extra=webhook_schema())
 async def webhook(request: Request, db: Database) -> dict[str, str]:
     secret = request.app.state.settings.payment_webhook_secret.get_secret_value()
     if not secret:

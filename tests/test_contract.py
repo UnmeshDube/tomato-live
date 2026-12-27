@@ -23,7 +23,19 @@ def test_evaluator_paths(app: FastAPI) -> None:
     for path, method in expected.items():
         assert method in paths[path]
     assert any(
-        header["name"] == "Idempotency-Key" for header in paths["/api/orders"]["post"]["parameters"]
+        header["name"] == "Idempotency-Key" and header["required"]
+        for header in paths["/api/orders"]["post"]["parameters"]
+    )
+
+
+def test_signature_and_event_stream_contract(app: FastAPI) -> None:
+    paths = app.openapi()["paths"]
+    hook = paths["/api/payments/webhook"]["post"]
+    assert hook["parameters"][0]["name"] == "X-Signature" and hook["parameters"][0]["required"]
+    data = hook["requestBody"]["content"]["application/json"]["schema"]["properties"]["data"]
+    assert set(data["required"]) == {"order_id", "amount"}
+    assert (
+        "text/event-stream" in paths["/api/orders/{id}/track"]["get"]["responses"]["200"]["content"]
     )
 
 

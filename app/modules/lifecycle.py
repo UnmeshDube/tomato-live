@@ -10,7 +10,7 @@ from app.infrastructure.db import Database, one, run
 from app.modules.auth import Actor, Principal
 from app.modules.batches import check_stop
 from app.modules.eta import FIELDS, JOINS, minutes
-from app.modules.orders import Order, event, missing, summary
+from app.modules.orders import Order, OrderResponse, event, missing, summary
 from app.modules.payments import refund
 from app.modules.queue import close, schedule
 
@@ -125,7 +125,7 @@ async def change(
     return summary(updated)
 
 
-@router.post("/{id}/status")
+@router.post("/{id}/status", response_model=OrderResponse)
 async def update_status(
     id: UUID, body: Change, actor: Principal, db: Database, request: Request
 ) -> Order:
