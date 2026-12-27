@@ -1,0 +1,28 @@
+name: quality
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.14.0"
+      - run: uv sync --locked --python 3.12
+      - name: Prepare disposable database
+        run: |
+          cp .env.example .env
+          for key in POSTGRES_PASSWORD PAYMENT_WEBHOOK_SECRET JWT_SECRET_KEY; do
+            sed -i "s/^$key=$/$key=$(openssl rand -hex 32)/" .env
+          done
+          docker compose up -d --build --wait db
+      - run: uv run --locked ruff format --check .
+      - run: uv run --locked ruff check .
+      - run: uv run --locked mypy .
+      - run: uv run --locked pytest -q
+      - if: always()
+        run: docker compose down

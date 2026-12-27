@@ -47,7 +47,7 @@ Each row describes one independently reviewable increment. Check a box only with
 |---|---|---|
 | [x] | 01 · Record approved design and contract | Inspect target Git history and fixtures again. Reconcile this draft with the owner's decisions. Validate links, examples and route inventory. |
 | [x] | 02 · Provision the local database and lock dependencies | Pin Python 3.12+ and matching PostgreSQL/extension builds. Prove PostGIS distance, pgmq rollback, durable send/read/delete, and session notifications across independent connections. |
-| [ ] | 03 · Establish CI and boot checks | Run Ruff, mypy, Pytest, migrations and real database integration checks in GitHub Actions. Add separate API and worker startup probes as their entry points arrive. |
+| [x] | 03 · Establish CI and boot checks | Run Ruff, mypy, Pytest, migrations and real database integration checks in GitHub Actions. Add separate API and worker startup probes as their entry points arrive. |
 | [ ] | 04 · M1 API entry point, authentication and errors | Test valid and expired JWTs, wrong claims, roles, cross-owner access, validation and log redaction. |
 | [ ] | 05 · M1 evaluation and restaurant menu | Default route disabled, exact counts, usable tokens, nearby fresh riders, no admin, discoverable first SKU. |
 | [ ] | 06 · M2 idempotent creation and reads | Race identical and conflicting requests. Verify one order, trusted price, rollback, original response after status change and isolation across customers. |
@@ -94,3 +94,5 @@ The second workload has 200 concurrent slots for 300 submissions. Measure slot r
 **AI and review record.** Codex read the private specification, inspected the baseline, checked public provider documentation and drafted these design choices. The owner directed implementation on 27 December. The supplied repository had no refs or evaluator fixtures. Runtime evidence follows in the feature commits.
 
 **02 · Local verification.** Codex set up the database and wrote the two-session test. Static checks and the transaction proof passed on native PostgreSQL. The Windows PostGIS archive needed its bundled Brotli libraries and nghttp2 from Git for Windows. Compose and hosted grants await separate verification.
+
+**03 · CI setup.** Codex added the GitHub Actions workflow. The equivalent local Python checks passed. The Docker job and GitHub result require separate verification.
