@@ -36,3 +36,7 @@ Start `uv run python -m app.workers.dispatch` separately from the API. Follow [t
 ## Simulator
 
 Run `uv run python -m scripts.simulator --riders 100 --orders 300 --duration 120 --capacity 2` against a local isolated instance. See [verification and workload settings](docs/TESTING.md) for both runs, and use `uv run python -m scripts.audit` to check the full assignment history beyond API observations.
+
+## Hosting
+
+The [deployment guide](docs/DEPLOYMENT.md) covers two Railway service configurations sharing a Dockerfile, a single migration owner and Supabase setup. Use synthetic data only. No public service URL has been verified.

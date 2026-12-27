@@ -19,10 +19,28 @@ jobs:
           for key in POSTGRES_PASSWORD PAYMENT_WEBHOOK_SECRET JWT_SECRET_KEY; do
             sed -i "s/^$key=$/$key=$(openssl rand -hex 32)/" .env
           done
-          docker compose up -d --build --wait db
+          docker compose build db || (sleep 5 && docker compose build db)
+          docker compose up -d --wait db
       - run: uv run --locked ruff format --check .
       - run: uv run --locked ruff check .
       - run: uv run --locked mypy .
       - run: uv run --locked pytest -q
+      - name: Smoke test the packaged API and independent worker
+        run: |
+          docker build -t tomato-live .
+          set -a
+          source .env
+          set +a
+          flags=(--network host -e DATABASE_URL -e LISTENER_DATABASE_URL -e JWT_SECRET_KEY -e PAYMENT_WEBHOOK_SECRET)
+          docker run --rm "${flags[@]}" tomato-live alembic upgrade head
+          docker run -d --name api "${flags[@]}" -e PORT=8017 -e ENABLE_EVAL_ENDPOINTS=true tomato-live
+          docker run -d --name worker "${flags[@]}" tomato-live python -m app.workers.dispatch
+          curl -fsS --retry 12 --retry-delay 2 --retry-connrefused http://127.0.0.1:8017/ready
+          curl -fsS http://127.0.0.1:8017/docs > /dev/null
+          uv run --locked python -m scripts.simulator --base-url http://127.0.0.1:8017 --riders 3 --orders 3 --duration 15 --drain 20 --ignore-rate 0 > smoke.json
+          jq -e '.after_drain.delivered == 3 and .sse.snapshot >= 1 and .sse.terminal >= 1' smoke.json
+          docker run --rm "${flags[@]}" tomato-live python -m scripts.audit
       - if: always()
-        run: docker compose down
+        run: |
+          docker stop api worker || true
+          docker compose down

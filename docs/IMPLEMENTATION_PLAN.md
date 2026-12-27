@@ -130,3 +130,5 @@ The second workload has 200 concurrent slots for 300 submissions. Measure slot r
 **19 · Codex.** Simulated crashes by disposing unacknowledged consumers before and after commit. Verified two independent consumers, duplicate jobs and peak occupancy during slot reuse.
 
 **20 · Codex.** Implemented seeded API traffic and SSE sampling. The first 200-order run exposed redundant acceptance attempts from a stale list. After checking local rider capacity the five-order smoke passed. Full workload evidence is recorded separately.
+
+**21 · Codex.** Added API and worker Railway configs and a single image. Verified all ten OpenAPI methods and paths on the native API and parsed both service configs. Added a container journey to CI. Public release requires separate authorization and hosted credentials.

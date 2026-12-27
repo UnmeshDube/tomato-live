@@ -1,0 +1,8 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+startCommand = "python -m app.workers.dispatch"
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3
