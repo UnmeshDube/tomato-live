@@ -63,7 +63,7 @@ Each row describes one independently reviewable increment. Check a box only with
 | [x] | 16 · M5 ETA | Verify leg arithmetic, fresh/offline cutoff, pickup change, missing evidence and multi-customer isolation. |
 | [x] | 17 · M7 evidence and delay rules | Test every reason against positive, negative and insufficient evidence. Verify operational access controls. |
 | [x] | 18 · M7 Groq and fallback | Mock invalid calls, injection, wrong owner, timeout, absent key and quota. Inspect redaction. Separately demonstrate one real free tool call if configured. |
-| [ ] | 19 · M4 cross-worker fault suite | Fail before commit and after commit before acknowledgment. Synchronize independent PostgreSQL clients. Reconstruct peak occupancy from history. |
+| [x] | 19 · M4 cross-worker fault suite | Fail before commit and after commit before acknowledgment. Synchronize independent PostgreSQL clients. Reconstruct peak occupancy from history. |
 | [ ] | 20 · Engineering simulator | Run both workloads below on approved targets. Compare API observations with database audits on the controlled test environment. |
 | [ ] | 21 · Railway packaging and release checks | Verify one migration run, health, readiness, restart, proxy SSE, TLS, docs and a fresh-session journey. Publish only with authorization. |
 | [ ] | 22–24 · Separate bonus commits behind flags after mandatory checks pass | Two compatible stops with a detour cap, measured surge ranking with nearest-first default, then shared PostgreSQL rate limits with 429 and Retry-After. Specify thresholds and tests before each. Defer UI until API verification. |
@@ -126,3 +126,5 @@ The second workload has 200 concurrent slots for 300 submissions. Measure slot r
 **17 · Codex.** Tested every delay classification and unsupported claims. Separate owner-bound read and assessment storage.
 
 **18 · Codex.** Verified pre-inference isolation, argument rejection, input redaction, a mocked successful selection and timeout fallback. No real free Groq key was supplied.
+
+**19 · Codex.** Simulated crashes by disposing unacknowledged consumers before and after commit. Verified two independent consumers, duplicate jobs and peak occupancy during slot reuse.
