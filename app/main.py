@@ -17,6 +17,7 @@ from app.modules import (
     orders,
     payments,
     recovery,
+    support,
     tracking,
 )
 
@@ -44,6 +45,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.db = db
     install_errors(app)
     app.include_router(auth.router)
+    app.include_router(support.router)
     app.include_router(recovery.router)
     app.include_router(claims.router)
     app.include_router(dispatch.router)

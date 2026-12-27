@@ -19,3 +19,7 @@ The order row is locked before deciding whether to accept or cancel. Payment set
 ## Support evidence
 
 The combined support tool uses a READ ONLY transaction. It checks the active customer and order together, reads the latest immutable status event and uses only the current assignment and dispatch round. It returns elapsed times and states without private coordinates. The [delay rules](../ARCHITECTURE.md#proposed-evidence-rules) determine when UNKNOWN is appropriate. Revision 008 retains an operations audit linked to the observed order version. Its downgrade deletes that audit.
+
+## Model boundary
+
+Groq receives one of two canonical questions and empty-argument tool definitions. Server-bound tools alone know the order and user. The free key is optional. Missing keys, invalid responses, quota errors and a four-second timeout route to the same local reads. Only deterministic templates render the result. Admin-only GET /api/support/assessments/{id} exposes the latest 50 recorded assessments, including their evidence and time. No raw user question, model prose or private coordinates are stored.
