@@ -16,6 +16,7 @@ from app.core.settings import Settings
 from app.infrastructure.db import Database, one
 from app.infrastructure.signals import Signals, Watch
 from app.modules.auth import Actor, Principal
+from app.modules.eta import FIELDS, JOINS, minutes
 from app.modules.orders import missing, summary
 
 router = APIRouter(prefix="/api/orders", tags=["tracking"])
@@ -43,12 +44,9 @@ async def snapshot(db: AsyncEngine, s: Settings, oid: UUID, actor: Actor, watch:
     async with db.connect() as c:
         row = await one(
             c,
-            """SELECT o.id,o.status,o.total,o.version,a.id assignment_id,a.rider_id,
-            ST_X(l.position::geometry) lng,ST_Y(l.position::geometry) lat,l.received_at,
-            l.received_at>clock_timestamp()-make_interval(secs=>$3) fresh
+            f"""SELECT o.id,o.status,o.total,o.version,a.id assignment_id,a.rider_id,{FIELDS}
             FROM orders o JOIN users u ON u.id=o.customer_id AND u.enabled AND u.role='customer'
-            LEFT JOIN assignments a ON a.order_id=o.id AND a.ended_at IS NULL
-            LEFT JOIN rider_locations l ON l.rider_id=a.rider_id
+            {JOINS}
             WHERE o.id=$1 AND o.customer_id=$2""",
             oid,
             actor.id,
@@ -66,7 +64,7 @@ async def snapshot(db: AsyncEngine, s: Settings, oid: UUID, actor: Actor, watch:
         "version": row["version"],
         "assignment_id": row["assignment_id"],
         "location": location,
-        "eta_minutes": None,
+        "eta_minutes": minutes(row),
     }
 
 

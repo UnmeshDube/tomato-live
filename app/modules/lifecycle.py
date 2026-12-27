@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from app.core.http import Body, Problem
 from app.infrastructure.db import Database, one, run
 from app.modules.auth import Actor, Principal
+from app.modules.eta import FIELDS, JOINS, minutes
 from app.modules.orders import Order, event, missing, summary
 from app.modules.payments import refund
 from app.modules.queue import close, schedule
@@ -64,7 +65,9 @@ async def release(c: AsyncConnection, oid: UUID, target: str, actor: UUID) -> No
         await event(c, oid, "release", actor, assignment_id=ended["id"], reason=target)
 
 
-async def change(c: AsyncConnection, oid: UUID, actor: Actor, target: str) -> Order:
+async def change(
+    c: AsyncConnection, oid: UUID, actor: Actor, target: str, freshness: int = 60
+) -> Order:
     order = await one(c, "SELECT * FROM orders WHERE id=$1 FOR UPDATE", oid)
     if not order:
         raise missing()
@@ -105,7 +108,18 @@ async def change(c: AsyncConnection, oid: UUID, actor: Actor, target: str) -> Or
         raise denied()
     updated = await one(c, "UPDATE orders SET status=$2 WHERE id=$1 RETURNING *", oid, target)
     assert updated
-    await event(c, oid, "status", actor.id, previous=current, status=target)
+    facts: dict[str, object] = {}
+    if target == "PICKED_UP":
+        route = await one(
+            c,
+            f"SELECT o.status,{FIELDS} FROM orders o {JOINS} WHERE o.id=$1 AND a.rider_id=$2",
+            oid,
+            actor.id,
+            freshness,
+        )
+        if route:
+            facts["pickup_eta"] = minutes(route)
+    await event(c, oid, "status", actor.id, previous=current, status=target, **facts)
     return summary(updated)
 
 
@@ -116,4 +130,6 @@ async def update_status(
     if body.status == "READY" and not request.app.state.settings.dispatch_enabled:
         raise denied()
     async with db.begin() as c:
-        return await change(c, id, actor, body.status)
+        return await change(
+            c, id, actor, body.status, request.app.state.settings.location_freshness_seconds
+        )
