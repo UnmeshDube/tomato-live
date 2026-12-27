@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     groq_api_key: SecretStr = SecretStr("")
     groq_model: str = "openai/gpt-oss-20b"
     dispatch_enabled: bool = True
+    enable_batching: bool = False
     radius_meters: int = Field(3000, gt=0)
     location_freshness_seconds: int = Field(60, gt=0)
     offer_timeout_seconds: int = Field(30, gt=0)

@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.core.settings import Settings
 from app.infrastructure.db import engine, one, run
+from app.modules.batches import plan_batches
 from app.modules.dispatch import match_order
 from app.modules.queue import QUEUE
 from app.modules.recovery import failure, sweep
@@ -72,6 +73,8 @@ async def main() -> None:
                     last = time.monotonic()
                 if time.monotonic() - scanned >= 1:
                     await sweep(db, s)
+                    if s.enable_batching:
+                        await plan_batches(db)
                     scanned = time.monotonic()
                 if await consume(db, s):
                     delay = 0.1

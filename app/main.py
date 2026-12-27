@@ -9,6 +9,7 @@ from app.infrastructure.db import engine, one
 from app.infrastructure.signals import Signals
 from app.modules import (
     auth,
+    batches,
     claims,
     dispatch,
     evaluation,
@@ -54,6 +55,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(payments.router)
     app.include_router(orders.router)
     app.include_router(evaluation.router)
+    if s.enable_batching:
+        app.include_router(batches.router)
     if s.enable_eval_endpoints:
         app.include_router(evaluation.evaluation)
 

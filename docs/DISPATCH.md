@@ -21,3 +21,7 @@ Run `uv run python -m scripts.dispatch_ops` with trusted operator access to insp
 ## Releasing capacity
 
 Enable dispatch after migration 007. Delivery and cancellation lock the order first, invalidate outstanding work, then lock the affected rider. Only an open assignment can acquire an end version. If that update returned a row, decrement capacity once in the same transaction. A stale successful accept retry can report the original assignment without opening another slot. After pickup, ordinary cancellation is forbidden.
+
+## Optional two-order routes
+
+Set ENABLE_BATCHING=true on API and worker after migration 009. The worker finds two already-assigned READY orders from one restaurant and locks both in ascending UUID order before the rider. Both directions are evaluated. Stop one receives a direct trip. The restaurant-to-first-to-second distance must be at most 1.20 times the direct second trip. The shorter valid route wins, with UUID tie-breaking. No additional slot is consumed. Both pickups precede deliveries. The assigned rider alone can read GET /api/riders/{id}/route. ETA may include remaining intermediate distance but never another customer's order ID or location. Finish existing batches before downgrading 009, which removes their route metadata.

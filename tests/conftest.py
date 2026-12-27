@@ -70,6 +70,8 @@ async def app(migrated: str) -> AsyncIterator[FastAPI]:
             "payment_webhook_secret": uuid4().hex,
             "enable_eval_endpoints": True,
             "dispatch_enabled": True,
+            "enable_batching": True,
+            "groq_api_key": "",
         }
     )
     api = create_app(settings)

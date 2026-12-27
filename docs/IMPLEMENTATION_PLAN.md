@@ -66,7 +66,9 @@ Each row describes one independently reviewable increment. Check a box only with
 | [x] | 19 · M4 cross-worker fault suite | Fail before commit and after commit before acknowledgment. Synchronize independent PostgreSQL clients. Reconstruct peak occupancy from history. |
 | [x] | 20 · Engineering simulator | Run both workloads below on approved targets. Compare API observations with database audits on the controlled test environment. |
 | [ ] | 21 · Railway packaging and release checks | Verify one migration run, health, readiness, restart, proxy SSE, TLS, docs and a fresh-session journey. Publish only with authorization. |
-| [ ] | 22–24 · Separate bonus commits behind flags after mandatory checks pass | Two compatible stops with a detour cap, measured surge ranking with nearest-first default, then shared PostgreSQL rate limits with 429 and Retry-After. Specify thresholds and tests before each. Defer UI until API verification. |
+| [x] | 22 · Optional delivery batches | Two same-restaurant orders with at most 20% detour, authorized on 27 December. |
+| [ ] | 23 · Optional surge ranking | Demonstrate a changed ranking from measured demand and supply with nearest-first as default. |
+| [ ] | 24 · Optional shared limits | PostgreSQL per-user counts across API instances, 429 and Retry-After. |
 
 ### First executable proof after approval
 
@@ -132,3 +134,5 @@ The second workload has 200 concurrent slots for 300 submissions. Measure slot r
 **20 · Codex.** Implemented seeded API traffic and SSE sampling. The first 200-order run exposed redundant acceptance attempts from a stale list. After checking local rider capacity the five-order smoke passed. Full workload evidence is recorded separately.
 
 **21 · Codex.** Added API and worker Railway configs and a single image. Verified all ten OpenAPI methods and paths on the native API and parsed both service configs. Added a container journey to CI. Public release requires separate authorization and hosted credentials.
+
+**22 · Codex.** Implemented opt-in two-order routes and tested compatible versus opposite-direction stops, ownership boundaries, route order and release.

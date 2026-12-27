@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from app.core.http import Body, Problem
 from app.infrastructure.db import Database, one, run
 from app.modules.auth import Actor, Principal
+from app.modules.batches import check_stop
 from app.modules.eta import FIELDS, JOINS, minutes
 from app.modules.orders import Order, event, missing, summary
 from app.modules.payments import refund
@@ -95,6 +96,7 @@ async def change(
     elif (current, target) in {("READY", "PICKED_UP"), ("PICKED_UP", "DELIVERED")}:
         actor.require("rider")
         if target == "DELIVERED":
+            await check_stop(c, oid)
             await release(c, oid, target, actor.id)
     elif target == "READY" and current == "ACCEPTED":
         actor.require("restaurant")
