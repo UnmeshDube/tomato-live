@@ -10,9 +10,10 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from app.core.settings import Settings
 from app.infrastructure.db import Database, all_rows, one, run
 from app.modules.auth import Principal
-from app.modules.locations import CANDIDATES, RANK, self_only
+from app.modules.locations import CANDIDATES, self_only
 from app.modules.orders import event
 from app.modules.queue import schedule
+from app.modules.surge import ranking
 
 router = APIRouter(prefix="/api/riders", tags=["dispatch"])
 PENDING_LIMIT = 2
@@ -40,16 +41,18 @@ async def match_order(c: AsyncConnection, s: Settings, oid: UUID, generation: in
         CANDIDATES
         + """ AND (SELECT count(*) FROM offers f WHERE f.rider_id=r.id AND f.state='PENDING')<$4"""
     )
+    rank, weights = await ranking(c, s, oid)
     candidate = await one(
         c,
         pool
         + """ AND NOT EXISTS
        (SELECT FROM offers f WHERE f.order_id=o.id AND f.round=$5 AND f.rider_id=r.id)"""
-        + RANK
+        + rank
         + " LIMIT 1",
         *args,
         PENDING_LIMIT,
         state["round"],
+        *weights,
     )
     if not candidate:
         any_rider = await one(c, pool + " LIMIT 1", *args, PENDING_LIMIT)

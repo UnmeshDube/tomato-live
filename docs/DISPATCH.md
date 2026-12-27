@@ -25,3 +25,7 @@ Enable dispatch after migration 007. Delivery and cancellation lock the order fi
 ## Optional two-order routes
 
 Set ENABLE_BATCHING=true on API and worker after migration 009. The worker finds two already-assigned READY orders from one restaurant and locks both in ascending UUID order before the rider. Both directions are evaluated. Stop one receives a direct trip. The restaurant-to-first-to-second distance must be at most 1.20 times the direct second trip. The shorter valid route wins, with UUID tie-breaking. No additional slot is consumed. Both pickups precede deliveries. The assigned rider alone can read GET /api/riders/{id}/route. ETA may include remaining intermediate distance but never another customer's order ID or location. Finish existing batches before downgrading 009, which removes their route metadata.
+
+## Optional surge ranking
+
+Set ENABLE_SURGE=true on the worker. Demand counts nearby QUEUED or OFFERED orders and supply sums free slots from enabled, available, fresh riders in the same radius. Only when demand exceeds supply, add a distance penalty equal to half the radius times (1 − supply/demand) times (active + pending)/capacity. This favors riders with less work. Eligibility, deadlines and fares stay unchanged. Distance and then rider ID break ties. Matching remains nearest-first by default. The extra counts cost database work, so benchmark before enabling on a hosted service.

@@ -67,7 +67,7 @@ Each row describes one independently reviewable increment. Check a box only with
 | [x] | 20 · Engineering simulator | Run both workloads below on approved targets. Compare API observations with database audits on the controlled test environment. |
 | [ ] | 21 · Railway packaging and release checks | Verify one migration run, health, readiness, restart, proxy SSE, TLS, docs and a fresh-session journey. Publish only with authorization. |
 | [x] | 22 · Optional delivery batches | Two same-restaurant orders with at most 20% detour, authorized on 27 December. |
-| [ ] | 23 · Optional surge ranking | Demonstrate a changed ranking from measured demand and supply with nearest-first as default. |
+| [x] | 23 · Optional surge ranking | Demonstrate a changed ranking from measured demand and supply with nearest-first as default. |
 | [ ] | 24 · Optional shared limits | PostgreSQL per-user counts across API instances, 429 and Retry-After. |
 
 ### First executable proof after approval
@@ -136,3 +136,5 @@ The second workload has 200 concurrent slots for 300 submissions. Measure slot r
 **21 · Codex.** Added API and worker Railway configs and a single image. Verified all ten OpenAPI methods and paths on the native API and parsed both service configs. Added a container journey to CI. Public release requires separate authorization and hosted credentials.
 
 **22 · Codex.** Implemented opt-in two-order routes and tested compatible versus opposite-direction stops, ownership boundaries, route order and release.
+
+**23 · Codex.** Compared nearest-first with measured supply and demand at equal load and excess demand. Verified the less busy candidate outranks a closer rider only during enabled surge.
