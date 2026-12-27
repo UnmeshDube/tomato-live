@@ -15,3 +15,7 @@ Revision 004 adds the provider event ledger and one refund record per order. Rem
 ## Restaurant actions
 
 The order row is locked before deciding whether to accept or cancel. Payment settlement takes that lock first as well. A paid cancellation creates a single mock ledger entry regardless of which operation commits first. An identical order creation retry still reproduces its original PLACED response. Use the order read endpoint for current status.
+
+## Support evidence
+
+The combined support tool uses a READ ONLY transaction. It checks the active customer and order together, reads the latest immutable status event and uses only the current assignment and dispatch round. It returns elapsed times and states without private coordinates. The [delay rules](../ARCHITECTURE.md#proposed-evidence-rules) determine when UNKNOWN is appropriate. Revision 008 retains an operations audit linked to the observed order version. Its downgrade deletes that audit.
