@@ -32,3 +32,7 @@ Only in an isolated synthetic environment, set ENABLE_EVAL_ENDPOINTS=true and re
 ## Delivery journey
 
 Start `uv run python -m app.workers.dispatch` separately from the API. Follow [the request examples](docs/API.md) in order. Generate actors, create an order, send the signed payment, have the restaurant post ACCEPTED then READY, keep the rider location fresh, list offers, accept and post PICKED_UP then DELIVERED. Run `uv run python -m scripts.dispatch_ops` to inspect worker health and backlog. [Dispatch recovery](docs/DISPATCH.md) explains retry behavior.
+
+## Simulator
+
+Run `uv run python -m scripts.simulator --riders 100 --orders 300 --duration 120 --capacity 2` against a local isolated instance. See [verification and workload settings](docs/TESTING.md) for both runs, and use `uv run python -m scripts.audit` to check the full assignment history beyond API observations.
