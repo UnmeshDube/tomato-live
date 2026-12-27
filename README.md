@@ -24,3 +24,7 @@ Codex drafted the design and implemented the local database setup and integratio
 ## API
 
 Run `uv run alembic upgrade head`, then `uv run uvicorn app.main:create_app --factory --no-access-log`. Open [local Swagger UI](http://127.0.0.1:8000/docs). Check `/health` and `/ready` separately. Password accounts use `POST /api/auth/login`, then `GET /api/auth/me` with the bearer token. See [security](docs/SECURITY.md).
+
+## Generate a test identity
+
+Only in an isolated synthetic environment, set ENABLE_EVAL_ENDPOINTS=true and restart the API. Use the [first-order example](docs/API.md#first-order-with-generated-actors) to generate accounts, then use the customer token to fetch the restaurant menu. Evaluation identities have no password. Stop exposing the generator outside assessment runs. Revision 002 adds the profile, catalog and latest-location tables. Its downgrade discards those records.

@@ -49,7 +49,7 @@ Each row describes one independently reviewable increment. Check a box only with
 | [x] | 02 · Provision the local database and lock dependencies | Pin Python 3.12+ and matching PostgreSQL/extension builds. Prove PostGIS distance, pgmq rollback, durable send/read/delete, and session notifications across independent connections. |
 | [x] | 03 · Establish CI and boot checks | Run Ruff, mypy, Pytest, migrations and real database integration checks in GitHub Actions. Add separate API and worker startup probes as their entry points arrive. |
 | [x] | 04 · M1 API entry point, authentication and errors | Test valid and expired JWTs, wrong claims, roles, cross-owner access, validation and log redaction. |
-| [ ] | 05 · M1 evaluation and restaurant menu | Default route disabled, exact counts, usable tokens, nearby fresh riders, no admin, discoverable first SKU. |
+| [x] | 05 · M1 evaluation and restaurant menu | Default route disabled, exact counts, usable tokens, nearby fresh riders, no admin, discoverable first SKU. |
 | [ ] | 06 · M2 idempotent creation and reads | Race identical and conflicting requests. Verify one order, trusted price, rollback, original response after status change and isolation across customers. |
 | [ ] | 07 · M6 signed mock events and local signer | Cover exact bytes, malformed headers, both clock bounds, incorrect amount, concurrent same/different event IDs and late failure. |
 | [ ] | 08 · M2 paid transitions and cancellation | Exercise every role/state pair, illegal skips, terminal states, append-only history and both payment/cancellation interleavings. |
@@ -98,3 +98,5 @@ The second workload has 200 concurrent slots for 300 submissions. Measure slot r
 **03 · CI setup.** Codex added the GitHub Actions workflow. The equivalent local Python checks passed. The Docker job and GitHub result require separate verification.
 
 **04 · Codex.** Added identity, error handling and migration round trips on disposable sibling databases. Tested expired and altered claims, disabled login and validation redaction. Resource checks arrive with each resource. The first hosted CI run for 03 passed, including Compose.
+
+**05 · Codex.** Generated 100 riders, 10 restaurants and 200 customers on the real database. Verified disabled route, all three token types and customer-only menu access.

@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from app.core.http import Problem, install_errors
 from app.core.settings import Settings
 from app.infrastructure.db import engine, one
-from app.modules import auth
+from app.modules import auth, evaluation
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -26,6 +26,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.db = db
     install_errors(app)
     app.include_router(auth.router)
+    app.include_router(evaluation.router)
+    if s.enable_eval_endpoints:
+        app.include_router(evaluation.evaluation)
 
     @app.get("/health")
     async def health() -> dict[str, bool]:
