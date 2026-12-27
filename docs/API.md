@@ -141,3 +141,7 @@ A customer asks about their own order. The same endpoint supports “Where is my
 Proposed modes are `groq` for a valid model-selected tool and `fallback` for deterministic local routing. Both run the same authorized Python tools. See the [evidence rules](../ARCHITECTURE.md) for when an explanation is justified.
 
 **Operational additions.** `GET /health` returns 200 for a live process. `GET /ready` returns 200 when required dependencies are accessible, otherwise 503. Restrict detailed queue, worker and support diagnostics to operations. No secrets in public checks.
+
+### Streaming implementation
+
+The API registers a per-client, single-bit dirty flag before the first database read. A second read covers a newly assigned rider. Each process listens on one dedicated session. Signals never include coordinates. On missed versions or reconnect, the stream sends a current snapshot. The 15-second heartbeat checks for lost notifications and offline riders. A 10-second write deadline limits slow clients. Each subscriber currently performs its own short read on wake-up. Pool size stays bounded, but busy orders with many viewers may benefit from shared reads later.

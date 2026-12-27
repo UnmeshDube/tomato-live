@@ -7,6 +7,7 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
     database_url: SecretStr
+    listener_database_url: SecretStr | None = None
     jwt_secret_key: SecretStr = Field(min_length=32)
     token_seconds: int = Field(default=3600, ge=60, le=86400)
     enable_eval_endpoints: bool = False

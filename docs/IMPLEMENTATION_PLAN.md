@@ -59,7 +59,7 @@ Each row describes one independently reviewable increment. Check a box only with
 | [x] | 12 · M4 atomic acceptance | Two clients accept one offer, two orders compete for one slot, and a lock wait crosses expiry. Check assignment history and counters after every run. |
 | [x] | 13 · M4 rejection, expiry and recovery | Restart with overdue work. Race accept with expiry. Deliver stale work after a new offer. Verify bounded retries, parking and redrive. |
 | [x] | 14 · M2/M4 release and delivery | Cancel pending and assigned orders, race pickup with cancellation and duplicate delivery. Verify exactly one release and refund when applicable. Enable the complete lifecycle. |
-| [ ] | 15 · M5 authorized event stream | Snapshot race, missed notification, listener restart, bounded slow consumer, token expiry, terminal closure and disconnect cleanup. |
+| [x] | 15 · M5 authorized event stream | Snapshot race, missed notification, listener restart, bounded slow consumer, token expiry, terminal closure and disconnect cleanup. |
 | [ ] | 16 · M5 ETA | Verify leg arithmetic, fresh/offline cutoff, pickup change, missing evidence and multi-customer isolation. |
 | [ ] | 17 · M7 evidence and delay rules | Test every reason against positive, negative and insufficient evidence. Verify operational access controls. |
 | [ ] | 18 · M7 Groq and fallback | Mock invalid calls, injection, wrong owner, timeout, absent key and quota. Inspect redaction. Separately demonstrate one real free tool call if configured. |
@@ -118,3 +118,5 @@ The second workload has 200 concurrent slots for 300 submissions. Measure slot r
 **13 · Codex.** Verified overdue and rejected offers rotate to a different rider. Checked parked generation recovery and repeated redrive.
 
 **14 · Codex.** Enabled dispatch after verifying pending cancellation, assigned cancellation, pickup racing cancellation and duplicate delivery. Confirmed one historical release per closed assignment.
+
+**15 · Codex.** Verified ownership before streaming, heartbeat, forced LISTEN disconnection, resynchronization and terminal cleanup. The implementation coalesces signals per subscriber. Shared snapshot caching is deferred pending demand.

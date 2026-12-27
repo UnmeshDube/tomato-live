@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from app.core.http import Problem, install_errors
 from app.core.settings import Settings
 from app.infrastructure.db import engine, one
+from app.infrastructure.signals import Signals
 from app.modules import (
     auth,
     claims,
@@ -16,6 +17,7 @@ from app.modules import (
     orders,
     payments,
     recovery,
+    tracking,
 )
 
 
@@ -24,15 +26,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     s = settings or Settings()
     db = engine(s.database_url.get_secret_value())
 
+    signals = Signals((s.listener_database_url or s.database_url).get_secret_value())
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         try:
+            await signals.start()
             yield
         finally:
+            await signals.stop()
             await db.dispose()
 
     app = FastAPI(title="Tomato Live", lifespan=lifespan)
     app.state.settings = s
+    app.state.signals = signals
+    app.include_router(tracking.router)
     app.state.db = db
     install_errors(app)
     app.include_router(auth.router)

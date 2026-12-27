@@ -65,6 +65,7 @@ async def app(migrated: str) -> AsyncIterator[FastAPI]:
     settings = Settings.model_validate(
         {
             "database_url": migrated,
+            "listener_database_url": migrated,
             "jwt_secret_key": uuid4().hex,
             "payment_webhook_secret": uuid4().hex,
             "enable_eval_endpoints": True,
