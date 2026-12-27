@@ -1,0 +1,9 @@
+# Database verification
+
+The image pins PostgreSQL 17 with PostGIS 3.7 and adds the two checksum-pinned files for the SQL-only pgmq 1.13.2 extension. For a managed project activate PostGIS and Queues in the dashboard. Check extension versions and schema locations in pg_extension. Include the PostGIS schema in the runtime search path. Restrict private application and queue grants to service roles.
+
+The probe uses a randomly named table and queue in a disposable local tomato_test database. Two independent sessions check distance in metres, isolation before commit, rollback, LISTEN, visibility timeout, redelivery and deletion. It never exercises a hosted database. Run separately with intended runtime roles before release.
+
+Stop local Compose with `docker compose stop db`. Keep the volume to retain data. Dropping a database, extension or volume may erase queues and history. No extension is removed by application downgrades.
+
+On the development Windows machine Docker was unavailable. The same database checks run against an isolated PostgreSQL 17.10 binary distribution with PostGIS 3.7.0 and pgmq 1.13.2 on loopback. Compose image execution still requires CI or a Docker host.
