@@ -13,3 +13,7 @@ On the development Windows machine Docker was unavailable. The same database che
 Revision 003 depends on the actor and menu tables. A deferred reference lets the winning customer/key insert point at a future order in the same transaction. A losing insert waits, then reads the committed digest and original 201 response in a new READ COMMITTED statement. The winning request alone reads menu prices. Unavailable items roll the key back. SQL parameters carry private values. Application history rejects updates and deletes at the database boundary.
 
 Downgrading 003 permanently removes orders, saved responses, payment state, lines and events. Do this only on disposable data or after preserving a verified backup.
+
+## Rider position
+
+One guarded upsert accepts increasing supplied markers and uses database receipt time for freshness. The spatial query filters the indexed geography in metres before ranking by distance and rider UUID. A notification carries only the rider ID. The query-plan test runs against generated data. Tiny fixtures can favor sequential scans. Capture plans and write measurements separately at simulator scale.
