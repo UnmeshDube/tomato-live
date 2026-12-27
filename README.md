@@ -28,3 +28,7 @@ Run `uv run alembic upgrade head`, then `uv run uvicorn app.main:create_app --fa
 ## Generate a test identity
 
 Only in an isolated synthetic environment, set ENABLE_EVAL_ENDPOINTS=true and restart the API. Use the [first-order example](docs/API.md#first-order-with-generated-actors) to generate accounts, then use the customer token to fetch the restaurant menu. Evaluation identities have no password. Stop exposing the generator outside assessment runs. Revision 002 adds the profile, catalog and latest-location tables. Its downgrade discards those records.
+
+## Delivery journey
+
+Start `uv run python -m app.workers.dispatch` separately from the API. Follow [the request examples](docs/API.md) in order. Generate actors, create an order, send the signed payment, have the restaurant post ACCEPTED then READY, keep the rider location fresh, list offers, accept and post PICKED_UP then DELIVERED. Run `uv run python -m scripts.dispatch_ops` to inspect worker health and backlog. [Dispatch recovery](docs/DISPATCH.md) explains retry behavior.

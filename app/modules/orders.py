@@ -59,6 +59,17 @@ async def owned(c: AsyncConnection, oid: UUID, actor: Actor) -> RowMapping:
     row = await one(c, "SELECT * FROM orders WHERE id=$1", oid)
     if row and (actor.role == "admin" or actor.id in (row["customer_id"], row["restaurant_id"])):
         return row
+    if (
+        row
+        and actor.role == "rider"
+        and await one(
+            c,
+            "SELECT 1 FROM assignments WHERE order_id=$1 AND rider_id=$2 AND ended_at IS NULL",
+            oid,
+            actor.id,
+        )
+    ):
+        return row
     raise missing()
 
 

@@ -6,7 +6,7 @@ from fastapi import APIRouter, Request
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from app.core.http import Body, Problem
-from app.infrastructure.db import Database, one
+from app.infrastructure.db import Database, one, run
 from app.modules.auth import Actor, Principal
 from app.modules.orders import Order, event, missing, summary
 from app.modules.payments import refund
@@ -23,12 +23,61 @@ def denied() -> Problem:
     return Problem(409, "INVALID_ORDER_TRANSITION", "Transition denied.")
 
 
+async def release(c: AsyncConnection, oid: UUID, target: str, actor: UUID) -> None:
+    """Caller holds order lock. Close at most one assignment and release exactly one slot."""
+    await close(c, oid)
+    linked = await one(
+        c,
+        """SELECT rider_id FROM assignments WHERE order_id=$1 AND ended_at IS NULL
+      UNION SELECT rider_id FROM offers WHERE order_id=$1 AND state='PENDING'""",
+        oid,
+    )
+    if not linked:
+        return
+    rid = linked["rider_id"]
+    await run(c, "SELECT id FROM riders WHERE id=$1 FOR UPDATE", rid)
+    await run(
+        c,
+        """UPDATE offers SET state='INVALIDATED',reason=$2,resolved_at=clock_timestamp()
+            WHERE order_id=$1 AND state='PENDING'""",
+        oid,
+        target,
+    )
+    ended = await one(
+        c,
+        """UPDATE assignments SET ended_at=clock_timestamp(),end_reason=$2,
+       end_version=(SELECT occupancy_version+1 FROM riders WHERE id=$3)
+       WHERE order_id=$1 AND ended_at IS NULL RETURNING id""",
+        oid,
+        target,
+        rid,
+    )
+    if ended:
+        counter = await one(
+            c,
+            """UPDATE riders SET active_count=active_count-1,occupancy_version=occupancy_version+1
+            WHERE id=$1 AND active_count>0 RETURNING id""",
+            rid,
+        )
+        if not counter:
+            raise Problem(409, "CAPACITY_MISMATCH", "Inconsistent delivery state.")
+        await event(c, oid, "release", actor, assignment_id=ended["id"], reason=target)
+
+
 async def change(c: AsyncConnection, oid: UUID, actor: Actor, target: str) -> Order:
     order = await one(c, "SELECT * FROM orders WHERE id=$1 FOR UPDATE", oid)
     if not order:
         raise missing()
     current = order["status"]
-    if actor.role != "admin" and actor.id not in (order["customer_id"], order["restaurant_id"]):
+    if actor.role == "rider":
+        if not await one(
+            c,
+            "SELECT id FROM assignments WHERE order_id=$1 AND rider_id=$2 AND ended_at IS NULL",
+            oid,
+            actor.id,
+        ):
+            raise missing()
+    elif actor.role != "admin" and actor.id not in (order["customer_id"], order["restaurant_id"]):
         raise missing()
     if current in {"DELIVERED", "CANCELLED"}:
         raise denied()
@@ -39,7 +88,11 @@ async def change(c: AsyncConnection, oid: UUID, actor: Actor, target: str) -> Or
         ):
             raise denied()
         await refund(c, oid)
-        await close(c, oid)
+        await release(c, oid, target, actor.id)
+    elif (current, target) in {("READY", "PICKED_UP"), ("PICKED_UP", "DELIVERED")}:
+        actor.require("rider")
+        if target == "DELIVERED":
+            await release(c, oid, target, actor.id)
     elif target == "READY" and current == "ACCEPTED":
         actor.require("restaurant")
         await schedule(c, oid)

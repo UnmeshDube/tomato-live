@@ -17,3 +17,7 @@ Resolve immutable IDs and lock order, dispatch state, rider, latest location and
 The worker checks overdue or newly ineligible offers on startup and during polling. It takes locks in the same order as acceptance and rechecks the exact offer before resolving it. A declined or expired offer queues another candidate in the same round. Distinguish an exhausted round from no current supply.
 
 Run `uv run python -m scripts.dispatch_ops` with trusted operator access to inspect the backlog, heartbeat and parked IDs. After correcting the underlying issue run `uv run python -m scripts.dispatch_ops --redrive ORDER_UUID`. An active or terminal order cannot be redriven. Failures back off and park at five attempts. Invalid messages go to the pgmq archive. Database outages leave the lease to expire.
+
+## Releasing capacity
+
+Enable dispatch after migration 007. Delivery and cancellation lock the order first, invalidate outstanding work, then lock the affected rider. Only an open assignment can acquire an end version. If that update returned a row, decrement capacity once in the same transaction. A stale successful accept retry can report the original assignment without opening another slot. After pickup, ordinary cancellation is forbidden.
