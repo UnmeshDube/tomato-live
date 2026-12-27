@@ -72,3 +72,11 @@ async def status(client: AsyncClient, oid: str, actor: dict[str, Any], target: s
     return await client.post(
         f"/api/orders/{oid}/status", headers=auth(actor), json={"status": target}
     )
+
+
+async def ready(client: AsyncClient, app: FastAPI, people: Actors, key: str = "first") -> str:
+    oid = await create_order(client, people, key)
+    assert (await pay(client, app, oid)).status_code == 200
+    for target in ["ACCEPTED", "READY"]:
+        assert (await status(client, oid, people["restaurants"][0], target)).status_code == 200
+    return oid

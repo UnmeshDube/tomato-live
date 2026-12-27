@@ -11,5 +11,8 @@ class Settings(BaseSettings):
     token_seconds: int = Field(default=3600, ge=60, le=86400)
     enable_eval_endpoints: bool = False
     dispatch_enabled: bool = False
+    radius_meters: int = Field(3000, gt=0)
+    location_freshness_seconds: int = Field(60, gt=0)
+    offer_timeout_seconds: int = Field(30, gt=0)
 
     payment_webhook_secret: SecretStr = SecretStr("")

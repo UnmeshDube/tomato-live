@@ -80,3 +80,16 @@ async def app(migrated: str) -> AsyncIterator[FastAPI]:
 async def client(app: FastAPI) -> AsyncIterator[AsyncClient]:
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as http:
         yield http
+
+
+@pytest.fixture
+async def dispatch_db(migrated: str) -> AsyncIterator[asyncpg.Connection]:
+    """Only reset synthetic actors in the randomly named, session-local test database."""
+    conn = await asyncpg.connect(migrated, server_settings={"search_path": "tomato,public"})
+    try:
+        await conn.execute(
+            "TRUNCATE tomato.users CASCADE; SELECT pgmq.purge_queue('tomato_dispatch')"
+        )
+        yield conn
+    finally:
+        await conn.close()
